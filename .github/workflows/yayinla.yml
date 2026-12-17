@@ -1,0 +1,49 @@
+# Siteyi GitHub Pages'te yayınlar.
+# Depoda yalnızca metin dosyaları var. Yazı tipi (Onest, SIL OFL) sabit sürümle npm'den indirilir
+# ve fonts/SHA256SUMS ile doğrulanır; ikonlar ikon.py ile çizilir.
+name: Yayınla
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.yayin.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Site klasörünü hazırla
+        run: |
+          set -euo pipefail
+          mkdir -p _site/fonts _site/icons
+          cp index.html sw.js manifest.webmanifest _site/
+          # Yazı tipi: sabit sürüm + parmak izi kontrolü
+          npm pack @fontsource/onest@5.3.2 --silent
+          tar -xzf fontsource-onest-5.3.2.tgz
+          while read -r sum ad; do cp "package/files/$ad" "_site/fonts/$ad"; done < fonts/SHA256SUMS
+          (cd _site/fonts && sha256sum -c ../../fonts/SHA256SUMS)
+          cp package/LICENSE _site/fonts/OFL.txt
+          # İkonlar
+          sudo apt-get install -y -qq libcairo2 >/dev/null
+          pip install -q cairocffi==1.7.1
+          (cd _site && python ../ikon.py)
+          test -s _site/icons/apple-touch-icon.png && test -s _site/icons/maskable-512.png
+          ls -R _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: yayin
+        uses: actions/deploy-pages@v4
