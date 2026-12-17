@@ -1,0 +1,16 @@
+{
+  "name": "Finans",
+  "short_name": "Finans",
+  "description": "Kişisel finans: bakiye, gelir, gider, borç ve istek listesi. Veriler yalnızca cihazda saklanır.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#E6DCCE",
+  "theme_color": "#E6DCCE",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
